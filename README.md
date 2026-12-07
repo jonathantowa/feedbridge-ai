@@ -17,12 +17,12 @@
 
 </div>
 
-<h3 align="center">프로젝트 시연 영상</h3>
+<h3 align="center">프로젝트 시연 영상 (53초)</h3>
 
-<!-- VIDEO_EMBED_AI_STANDALONE: 독립 FastAPI 분석 화면의 새 영상 첨부 주소를 이 주석 아래에 단독 한 줄로 삽입합니다. -->
+<!-- VIDEO_EMBED_AI_STANDALONE: GitHub README 편집 화면에서 이 주석 아래 빈 줄에 feedbridge-ai-independent-demo.mp4를 드래그 앤 드롭합니다. -->
 
-<p align="center"><em>독립 AI 분석 화면에서 모델 평가, 소비량 예측 및 공급 위험 분석 결과를 확인하는 흐름을 시연합니다.</em></p>
-<p align="center"><a href="docs/video/feedbridge-ai-standalone.mp4">시연 영상 파일 보기 (MP4)</a></p>
+<p align="center"><em>독립 AI 분석 화면에서 사료 소비량 예측 조회, AI 공급 지원 조회 및 AI 운영 에이전트의 데이터 기반 질의응답을 시연합니다.</em></p>
+<p align="center"><a href="docs/video/feedbridge-ai-independent-demo.mp4">시연 영상 파일 보기 (MP4)</a></p>
 
 ## 1. 프로젝트 개요 및 기여
 
@@ -189,55 +189,61 @@ Oracle 조회
   → Ollama가 질문 의도에 맞게 설명
 ```
 
-예상 질문 버튼은 정형 집계 결과를 우선 사용하고, 직접 입력한 질문은 사업자 범위의 요약 데이터를 문맥으로 전달해 Ollama가 답변합니다. 모든 원본 행에 대한 임의 분석을 보장하는 범용 에이전트는 아닙니다.
+독립 AI 분석 화면의 AI 운영 에이전트는 별도의 예상 질문 버튼 없이 사용자가 직접 질문을 입력하는 방식으로 제공됩니다. 시연에서는 운영 데이터에 근거한 재고 수치 답변과 공급 우선순위에 대한 자연어 답변을 확인했습니다.
+
+통합 FeedBridge의 사업자 화면에서는 예상 질문 버튼과 직접 입력을 구분하며, 예상 질문은 정형 집계 결과를 우선 사용하고 자연어 질문은 사업자 범위의 요약 데이터를 Ollama에 전달하는 방식으로 구성했습니다. 모든 원본 행에 대한 임의 분석을 보장하는 범용 에이전트는 아닙니다.
 
 ## 5. 주요 기능 및 실행 화면
 
-### 5.1 독립 AI 분석 화면 — 소비량 예측
+아래 화면은 Spring Boot·React 통합 화면이 아닌 FastAPI 기반 독립 AI 분석 화면(`http://127.0.0.1:8000/`)에서 촬영한 결과입니다.
 
-- 실제 소비량과 향후 7일 예측량 비교
-- 농가·사육 단계·사료 종류별 필터
-- 7일 예상 소비량, 예상 소진일까지, 권장 공급량 표시
-- 긴급·확인 필요·양호 상태 분류
+### 5.1 AI 소비량 예측
+
+- 관리 농가 수, 총 보고 재고, 7일 예상 소비량 및 평균 재고 소진일 확인
+- XGBoost 기반 향후 7일 소비량 추이 및 품목별 소비량 확인
+- 검증 MAE·RMSE, 재고 위험 비중 및 우선 공급 대상 확인
+- 예측 조회 및 농가·상품별 예상 소비량 상세 결과 확인
 
 <p align="center">
-  <img src="docs/img/ai-dashboard-overview.png" alt="독립 AI 분석 화면 — 주요 지표 및 분석 현황" width="960">
+  <img src="docs/img/ai-dashboard-overview.png" alt="독립 AI 소비량 예측 대시보드" width="960">
 </p>
-<p align="center"><em>독립 AI 분석 화면 — 주요 지표 및 분석 현황</em></p>
+<p align="center"><em>AI 소비량 예측 — 주요 지표, 7일 소비량 추이 및 재고 위험 현황</em></p>
 
 <details>
-<summary><strong>모델 평가 및 소비량 예측 결과</strong></summary>
+<summary><strong>향후 7일 예상 소비량 상세 결과</strong></summary>
 
 <p align="center">
-  <img src="docs/img/ai-model-comparison.png" alt="XGBoost와 GRU 모델 평가 결과" width="960">
+  <img src="docs/img/ai-consumption-forecast.png" alt="향후 7일 예상 소비량 상세 결과" width="960">
 </p>
-<p align="center"><em>XGBoost와 GRU 모델 평가 결과</em></p>
-
-<p align="center">
-  <img src="docs/img/ai-consumption-forecast.png" alt="소비량 예측 결과" width="960">
-</p>
-<p align="center"><em>소비량 예측 결과</em></p>
+<p align="center"><em>농가·상품별 소비량 예측 결과</em></p>
 
 </details>
 
-<details>
-<summary><strong>부족 위험 및 공급 지원 결과</strong></summary>
+XGBoost와 GRU의 비교 평가 수치는 [4.3 모델 평가 및 선정](#43-모델-평가-및-선정)에 정리했습니다.
+
+### 5.2 AI 공급 지원
+
+현재 보유량과 예상 소비량을 비교하여 부족 위험을 확인하고, 공급 우선 검토 대상을 제공합니다.
+
+- 긴급·확인 필요·양호 위험 단계 분류
+- 농가·상품별 부족 위험 및 예상 소진일 확인
+- 권장 공급량 및 공급 우선순위 검토
 
 <p align="center">
-  <img src="docs/img/ai-supply-risk.png" alt="사료 부족 위험 및 공급 지원 분석 결과" width="960">
+  <img src="docs/img/ai-supply-support.png" alt="독립 AI 공급 지원 화면" width="960">
 </p>
-<p align="center"><em>사료 부족 위험 및 공급 지원 분석 결과</em></p>
+<p align="center"><em>AI 공급 지원 — 농가·상품별 공급 위험 및 권장 공급량</em></p>
 
-</details>
+### 5.3 AI 운영 에이전트
 
-### 5.2 업무 지원 AI 에이전트 — API 연동
+독립 분석 화면에서 질문을 직접 입력하여 재고 현황 및 공급 우선순위에 관한 데이터 기반 답변을 확인할 수 있습니다. 별도의 예상 질문 버튼은 제공하지 않습니다.
 
-- 재고 현황 조회
-- 최근 소비량 및 기간별 소비량 조회
-- 농가·상품·공급업체 관련 질의
-- 부족 위험 및 공급 우선순위 설명
+<p align="center">
+  <img src="docs/img/ai-agent-chat.png" alt="독립 AI 운영 에이전트 질의응답" width="380">
+</p>
+<p align="center"><em>AI 운영 에이전트 — 업무 질문 및 답변</em></p>
 
-업무 지원 AI 에이전트는 FastAPI의 질의응답 기능을 Spring Boot·React 기반 FeedBridge에 연결한 기능입니다. 위 독립 분석 화면의 시연 자료와 통합 서비스의 위젯은 구분하며, 통합 화면은 [전체 FeedBridge 프로젝트](https://github.com/jonathantowa/feedbridge)에서 확인할 수 있습니다.
+Spring Boot·React 기반 통합 서비스에도 FastAPI 질의응답 기능을 연동했습니다. 통합 화면의 예상 질문 버튼과 사업자별 질의응답 기능은 [전체 FeedBridge 프로젝트](https://github.com/jonathantowa/feedbridge)에서 확인할 수 있습니다.
 
 ## 6. 트러블슈팅 및 검증
 
@@ -306,7 +312,12 @@ feedbridge-ai/
 ├── tests/
 └── docs/
     ├── img/
+    │   ├── ai-dashboard-overview.png
+    │   ├── ai-consumption-forecast.png
+    │   ├── ai-supply-support.png
+    │   └── ai-agent-chat.png
     └── video/
+        └── feedbridge-ai-independent-demo.mp4
 ```
 
 </details>
