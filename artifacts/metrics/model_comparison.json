@@ -1,0 +1,18 @@
+[
+  {
+    "model": "XGBoost",
+    "evaluation_rows": 97200,
+    "seven_day_evaluation_rows": 95580,
+    "next_day_mae_kg": 5.7045,
+    "next_day_rmse_kg": 11.8714,
+    "seven_day_cumulative_mae_kg": 17.2379
+  },
+  {
+    "model": "GRU",
+    "evaluation_rows": 97200,
+    "seven_day_evaluation_rows": 95580,
+    "next_day_mae_kg": 6.2165,
+    "next_day_rmse_kg": 12.611,
+    "seven_day_cumulative_mae_kg": 19.2239
+  }
+]

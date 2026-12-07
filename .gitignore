@@ -1,0 +1,81 @@
+# ==============================
+# 운영체제
+# ==============================
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ==============================
+# IDE
+# ==============================
+.idea/
+.vscode/
+*.iml
+*.egg-info/
+
+# ==============================
+# Python 캐시
+# ==============================
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# ==============================
+# Python 가상환경
+# ==============================
+.venv/
+venv/
+env/
+
+# ==============================
+# 환경변수 및 비밀 정보
+# ==============================
+.env
+.env.*
+!.env.example
+
+credentials.json
+aws_credentials.json
+gcp_service_account.json
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+
+# ==============================
+# 임시 파일 및 로그
+# ==============================
+.tmp/
+*.tmp
+*.log
+logs/
+
+# ==============================
+# Python 빌드 결과
+# ==============================
+build/
+dist/
+wheels/
+
+# ==============================
+# 주의
+# ==============================
+# data/
+# artifacts/
+# *.csv
+# *.pt
+# *.pth
+# *.onnx
+# *.h5
+# *.ckpt
+#
+# 재현성을 위해 AI 데이터·모델·분석 산출물은
+# 별도 제외하지 않음
+
+# Oracle 복구·변경 전 백업
+data/snapshots/oracle_before_v4_*
+data/snapshots/supplier_recovery_*

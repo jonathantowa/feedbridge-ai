@@ -1,0 +1,349 @@
+# FeedBridge AI
+
+## 사료 소비량 예측 및 공급 위험 분석 서비스
+
+Python 기반으로 농가·상품별 사료 소비량을 예측하고, 현재 보유량과 결합해 공급 부족 위험을 분석하는 AI 서비스입니다. Oracle 운영 데이터를 읽기 전용으로 조회하며, XGBoost 예측 결과와 Ollama 기반 자연어 질의응답을 통해 업무 판단을 지원합니다.
+
+> 이 저장소는 전체 [FeedBridge 프로젝트](https://github.com/jonathantowa/feedbridge)의 Python AI 모듈을 독립적으로 구성한 저장소입니다.
+
+## 프로젝트 요약
+
+- 주력 예측 모델: XGBoost
+- 비교·실험 모델: PyTorch GRU
+- API: FastAPI
+- 데이터베이스: Oracle, `python-oracledb`
+- 자연어 질의응답: Ollama / Qwen
+- 주요 결과: 7일 소비량 예측, 예상 소진일, 공급 위험, 권장 공급량
+
+### 업무 지원 AI 에이전트란?
+
+이 프로젝트의 AI 에이전트는 사업자별 운영 데이터를 읽기 전용으로 조회하고, Python 집계 및 XGBoost 예측 결과를 바탕으로 자연어 답변을 제공하는 업무 지원형 구조입니다. 데이터 변경이나 외부 업무 실행 없이 조회·집계·예측 결과 설명을 수행합니다.
+
+## 1. 프로젝트 개요 및 기여
+
+### 개발 목적
+
+- 일별 사료 소비 이력으로 다음 날 및 향후 7일 소비량 예측
+- 현재 보유량과 예측 소비량을 비교해 공급 부족 위험 분석
+- XGBoost와 GRU의 예측 성능 비교
+- 사업자별 Oracle 데이터를 바탕으로 재고·소비·공급 관련 질의응답 제공
+- 수치 계산과 자연어 생성을 분리해 응답의 일관성과 운영 가능성 확보
+
+### 담당 업무
+
+- Python·FastAPI 기반 AI 서비스 구성
+- XGBoost 주력 예측 모델 및 GRU 비교 모델 구현
+- 학습 데이터 전처리와 시간 순서 기반 검증 구성
+- 7일 반복 예측 및 부족 위험·권장 공급량 계산
+- Oracle 사업자별 읽기 전용 조회 및 집계
+- Ollama 기반 자연어 질의응답 연동
+- Spring Boot·React 서비스와의 AI API 연동
+
+## 2. 기술 스택
+
+| 구분 | 기술 |
+| --- | --- |
+| Language / Environment | Python 3.12, Conda |
+| Data Processing | pandas, NumPy |
+| Machine Learning | XGBoost |
+| Deep Learning | PyTorch, GRU |
+| Evaluation | scikit-learn, MAE, RMSE, 7일 누적 MAE |
+| API | FastAPI, Uvicorn, Pydantic Settings |
+| Database | Oracle, python-oracledb |
+| LLM | Ollama / Qwen |
+| Visualization | Matplotlib, HTML, CSS, JavaScript |
+| Test / Packaging | pytest, pyproject.toml, environment.yml |
+
+세부 버전은 `pyproject.toml`, `environment.yml`, `requirements.lock.txt`를 기준으로 확인합니다.
+
+## 3. 시스템 아키텍처
+
+```mermaid
+flowchart TD
+    CSV[V4 학습 CSV] --> PRE[전처리 및 피처 생성]
+    PRE --> X[XGBoost 회귀]
+    PRE --> G[GRU 시계열 비교]
+    X --> E[모델 평가]
+    G --> E
+    X --> F[향후 7일 반복 예측]
+    O[(Oracle 운영 데이터)] --> R[부족 위험 및 공급량 계산]
+    F --> R
+    R --> API[FastAPI]
+    API --> UI[독립 AI 분석 화면]
+    B[Spring Boot / React] -->|인증된 사업자 범위| API
+    API --> A[업무 지원 AI 에이전트]
+    A --> Q[Python 조회 및 집계]
+    A --> L[Ollama / Qwen]
+    Q --> O
+```
+
+### 역할 분리
+
+- **XGBoost**: 소비량 수치 예측
+- **GRU**: 시계열 비교·실험 모델
+- **Python 집계 로직**: 보유량, 소비량, 예상 소진일, 공급 위험 계산
+- **Ollama**: 계산된 결과를 사용자가 이해하기 쉬운 자연어로 설명
+- **FastAPI**: 예측·분석·질의응답 API 제공
+- **Oracle**: 운영 농가·상품·소비량·재고·공급업체 데이터 저장
+
+Spring Boot는 로그인 세션에서 사업자 범위를 확인한 뒤 AI 서비스를 호출합니다. Python은 전달받은 범위 안에서만 Oracle을 읽기 전용으로 조회합니다. FastAPI 단독 접근은 로컬 개발용이며, 공개 배포 시 별도 인증과 네트워크 보호가 필요합니다.
+
+## 4. 핵심 구현
+
+### 4.1 학습 데이터 및 전처리
+
+V4 시연용 CSV 데이터를 사용하며, 예측 단위는 `farm_id + product_id + usage_date`입니다. 개발 당시 약 49만 건의 일별 소비 기록을 활용했습니다.
+
+학습 데이터는 개인정보와 운영상 민감정보를 포함하지 않는 시연·검증용 데이터 기준입니다. CSV 학습 데이터와 Oracle 운영 데이터는 역할을 구분합니다.
+
+- CSV: 모델 학습·평가 및 예측 산출
+- Oracle: 현재 보유량, 농가, 상품, 소비량, 공급업체 운영 정보 조회
+
+농가·상품별 시간 순서를 유지하면서 달력 정보, 직전 소비량, 이동평균 등 과거 데이터 기반 피처를 생성합니다. GRU는 과거 30일 시퀀스를 입력으로 사용하고, 7일은 예측 대상 기간입니다.
+
+### 4.2 XGBoost 및 GRU 모델
+
+#### XGBoost — 주력 예측 모델
+
+농가·상품별 과거 소비량 통계와 시간 관련 피처를 활용해 다음 날 소비량을 예측하는 회귀 모델입니다. 정형 데이터에 강하고, 현재 시연 데이터처럼 조합별 데이터 기간이 제한적인 환경에서도 비교적 안정적으로 적용할 수 있어 운영용 주력 모델로 선택했습니다.
+
+7일 예측은 다음 날 예측값을 다음 입력 이력에 반영하는 반복 예측 방식입니다.
+
+```text
+최근 소비 이력
+  → 1일 차 예측
+  → 예측값을 이력에 추가
+  → 2일 차 예측
+  → ...
+  → 7일 차 예측
+```
+
+#### GRU — 시계열 비교 모델
+
+PyTorch 기반 GRU가 농가·상품별 과거 30일 소비량 시퀀스를 입력받아 시간적 패턴을 학습합니다. 충분한 시계열 데이터가 확보되었을 때 확장 가능성을 확인하기 위한 비교 모델로 활용했습니다.
+
+### 4.3 모델 평가 및 선정
+
+오차 지표는 낮을수록 좋습니다. 아래 결과는 V4 시연 데이터의 시간 순서 검증 실행 기록 기준이며, 실제 농가 운영 전체의 정확도를 보장하지 않습니다.
+
+| 모델 | MAE (kg) | RMSE (kg) | 7일 누적 MAE (kg) |
+| --- | ---: | ---: | ---: |
+| **XGBoost** | **5.7045** | **11.8714** | **17.2379** |
+| GRU | 6.2165 | 12.6110 | 19.2239 |
+
+세 지표에서 XGBoost의 오차가 더 낮았기 때문에 FeedBridge 통합 서비스의 주력 모델로 선택했습니다. GRU는 비교·실험 모델로 유지합니다.
+
+### 4.4 부족 위험 및 공급량 분석
+
+단순히 다음 날 예측값에 7을 곱하지 않고, 7일 반복 예측의 누적 소비량을 사용합니다.
+
+- 7일 예상 소비량과 현재 보유량 비교
+- 예측 일평균 소비량 기반 예상 소진일 계산
+- 긴급·확인 필요·양호 위험 단계 분류
+- 권장 공급량 및 공급 우선 확인 대상 산출
+- 공급업체별 취급 상품과 납품 소요일 참조
+
+### 4.5 Oracle 조회 및 집계
+
+Python은 다음 Oracle 테이블을 사업자 범위 안에서 읽기 전용으로 조회합니다.
+
+- `PRODUCTS`
+- `FARMS`
+- `FARM_FEED_PROFILES`
+- `FARM_DAILY_CONSUMPTIONS`
+- `SUPPLIERS`
+- `SUPPLIER_PRODUCTS`
+
+보유량과 소비량은 원본 행 기준으로 별도 집계한 뒤 조인하여, 다중 조인으로 합계가 중복되는 문제를 방지합니다. 계정 및 인증 정보는 업무 질의 대상에서 제외합니다.
+
+### 4.6 Ollama 기반 자연어 질의응답
+
+Ollama는 수치 계산 모델이 아니라, Python에서 계산한 결과를 자연어로 설명하는 역할을 담당합니다.
+
+```text
+Oracle 조회
+  → Python 필터·집계
+  → XGBoost 예측 결과 결합
+  → Ollama가 질문 의도에 맞게 설명
+```
+
+예상 질문 버튼은 정형 집계 결과를 우선 사용하고, 직접 입력한 질문은 사업자 범위의 요약 데이터를 문맥으로 전달해 Ollama가 답변합니다. 모든 원본 행에 대한 임의 분석을 보장하는 범용 에이전트는 아닙니다.
+
+## 5. 주요 기능 및 실행 화면
+
+### 소비량 예측
+
+- 실제 소비량과 향후 7일 예측량 비교
+- 농가·사육 단계·사료 종류별 필터
+- 7일 예상 소비량, 예상 소진일까지, 권장 공급량 표시
+- 긴급·확인 필요·양호 상태 분류
+
+### 업무 지원 AI 에이전트
+
+- 재고 현황 조회
+- 최근 소비량 및 기간별 소비량 조회
+- 농가·상품·공급업체 관련 질의
+- 부족 위험 및 공급 우선순위 설명
+
+실행 화면과 시연 영상은 독립 저장소에 포함된 `docs/` 경로를 기준으로 연결합니다. 저장소에 포함되지 않은 모노레포 경로는 사용하지 않습니다.
+
+## 6. 트러블슈팅 및 검증
+
+### 주요 트러블슈팅
+
+- **CSV와 Oracle 식별자 불일치**: 시연 데이터의 농가·상품 조합과 Oracle 재고 조합을 V4 기준으로 정리
+- **GPU 미사용**: PyTorch CPU 환경에서 GRU를 실행했으며, GPU 가속 학습을 완료했다고 주장하지 않음
+- **집계 범위 오류**: 상위 상세 행과 전체 집계값을 분리해 LLM의 전체 수치 오답 방지
+- **LLM 컨텍스트 초과**: 전달 문맥을 제한하고 정형 질문과 자연어 질문의 처리 경로 분리
+- **Spring Boot·FastAPI 요청 본문 오류**: 명시적 DTO와 HTTP 요청 구성을 통해 422 오류 수정
+
+### 검증 결과
+
+- XGBoost·GRU 학습 및 모델 저장 실행
+- MAE·RMSE·7일 누적 MAE 비교
+- 270개 농가·상품 조합의 7일 예측 생성
+- Oracle 부족 위험 결과 조회
+- FastAPI 직접 호출 및 Ollama 응답 확인
+- 에이전트 pytest 7건 통과 및 Python 문법 검사
+- React AI 위젯 빌드 성공
+
+시연 데이터 기준 예측 결과는 다음과 같습니다.
+
+| 항목 | 결과 |
+| --- | ---: |
+| 농가·상품 예측 조합 | 270개 |
+| 7일 일별 예측 | 1,890건 |
+| Oracle 최근 60일 소비 기록 | 16,200건 |
+| Oracle 재고 프로필 | 270개 |
+| 부족 위험 결과 | 270건 |
+| 긴급 / 확인 필요 / 양호 | 71 / 108 / 91건 |
+
+위 수치는 V4 시연 데이터 적재 당시 기준이며 실시간 운영 수치가 아닙니다.
+
+## 7. 프로젝트 구조 및 API
+
+```text
+ai/
+├── pyproject.toml
+├── environment.yml
+├── requirements.lock.txt
+├── .env.example
+├── data/
+│   ├── raw/
+│   └── snapshots/
+├── artifacts/
+│   ├── models/
+│   ├── metrics/
+│   ├── predictions/
+│   └── reports/
+├── src/feedbridge_ai/
+│   ├── main.py
+│   ├── settings.py
+│   ├── evaluate.py
+│   ├── shortage.py
+│   ├── models/
+│   ├── llm/
+│   └── web/
+└── tests/
+```
+
+| API | 용도 |
+| --- | --- |
+| `GET /health` | 서비스 상태 확인 |
+| `GET /api/forecasts/xgboost/seven-days` | 농가·상품별 7일 소비량 예측 |
+| `POST /api/chat/business/{business_id}` | 사업자별 업무 질문 처리 |
+| `GET /api/shortages` | 저장된 부족 위험 결과 조회 |
+| `POST /api/shortages/refresh` | Oracle 재고와 예측 결과를 결합해 부족 위험 갱신 |
+| `GET /` | 독립 AI 분석 화면 |
+| `GET /docs` | FastAPI API 문서 |
+
+주요 모듈은 다음과 같습니다.
+
+| 모듈 | 역할 |
+| --- | --- |
+| `models/xgboost_consumption.py` | XGBoost 학습·예측 |
+| `models/gru_consumption.py` | GRU 학습·예측 |
+| `ai_agent.py` | 질문 흐름 조정 |
+| `ai_agent_answer.py` | 정형 질문 처리 및 집계 답변 |
+| `ai_agent_oracle.py` | 사업자 범위 Oracle 조회 |
+| `ai_agent_ollama.py` | Ollama 통신 및 자연어 응답 |
+| `shortage.py` | 부족 위험 및 공급량 계산 |
+
+## 8. 설치 및 실행
+
+모든 명령은 이 독립 저장소의 루트 디렉터리에서 실행한다고 가정합니다.
+
+### 8.1 Python 환경 구성
+
+```powershell
+conda env create -f environment.yml
+conda activate feedbridge-ai
+python -m pip install -e .
+```
+
+Conda 환경이 이미 있다면 활성화 후 `python -m pip install -e .`만 실행합니다.
+
+### 8.2 저장된 산출물 기반 실행
+
+저장소에 모델 산출물과 예측 결과가 포함된 경우, 학습 없이 기본 FastAPI 화면과 저장된 7일 예측 결과를 확인할 수 있습니다.
+
+```powershell
+python -m uvicorn feedbridge_ai.main:app --host 127.0.0.1 --port 8000
+```
+
+- 독립 분석 화면: `http://127.0.0.1:8000/`
+- API 문서: `http://127.0.0.1:8000/docs`
+
+단, 부족 위험 갱신·사업자별 Oracle 질의·다음 날 예측 재생성은 Oracle 접속 정보와 운영 테이블이 준비되어야 합니다. Ollama 자연어 질의응답은 Ollama 서버가 실행 중이어야 합니다.
+
+### 8.3 모델 학습 및 예측 재생성
+
+V4 CSV를 `data/raw/`에 준비한 뒤 실행합니다.
+
+```powershell
+python -m feedbridge_ai.models.xgboost_consumption
+python -m feedbridge_ai.models.gru_consumption
+python -m feedbridge_ai.evaluate
+```
+
+학습 후 모델·지표·예측 산출물이 `artifacts/`에 생성되는지 확인합니다. 학습과 API 서버 실행은 별도 단계입니다.
+
+### 8.4 Oracle 연동
+
+`.env.example`을 참고해 로컬 `.env`를 생성합니다.
+
+```dotenv
+ORACLE_USER=your_user
+ORACLE_PASSWORD=your_password
+ORACLE_DSN=localhost:1521/FREEPDB1
+```
+
+실제 자격증명과 운영 데이터는 공개 저장소에 올리지 않습니다. FastAPI 단독 실행 시에도 사업자 데이터 범위와 인증 경계를 별도로 보호해야 합니다.
+
+### 8.5 Ollama 연동
+
+코드 및 `.env.example`에 정의된 모델명과 동일한 모델을 준비합니다.
+
+```powershell
+ollama pull qwen3.5:2b
+```
+
+Ollama 서버의 기본 주소는 `http://127.0.0.1:11434`입니다. 모델명은 실제 배포 시 사용하는 Ollama 모델 태그와 일치해야 합니다.
+
+### 8.6 테스트
+
+```powershell
+python -m pytest
+```
+
+## 9. 한계 및 개선 방향
+
+- 실제 현업 데이터와 다중 시간 구간을 활용한 모델 검증 확대
+- 장기 반복 예측 오차와 기준 모델 대비 성능 평가
+- 예측 불확실성 및 신뢰구간 제공
+- 운영 데이터 갱신에 따른 예측 재생성·캐시 무효화 정책 개선
+- 자연어 복합 질의의 정확성·근거·응답 시간 평가
+- FastAPI 중계 인증 및 사업자 데이터 격리 통합 테스트 강화
+- 민감 데이터, 모델 산출물, 환경 변수의 공개·보호 정책 점검
+
+현재 결과는 시연·검증 데이터 기준이며, 실제 운영 환경에서의 일반화 성능과 모든 자연어 질의의 정확성을 보장하지 않습니다.

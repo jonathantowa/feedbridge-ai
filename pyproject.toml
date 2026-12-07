@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "feedbridge-ai"
+version = "0.1.0"
+description = "FeedBridge 사료 소비량 예측 및 공급 위험 분석 서비스"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.165.0",
+    "matplotlib==3.11.2",
+    "numpy==2.5.5",
+    "ollama==0.6.4",
+    "oracledb==26.2.0",
+    "pandas==3.1.1",
+    "pydantic-settings==2.16.3",
+    "scikit-learn==1.9.1",
+    "torch==2.15.0",
+    "uvicorn==0.55.0",
+    "xgboost==3.4.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

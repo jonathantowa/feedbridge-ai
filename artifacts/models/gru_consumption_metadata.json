@@ -1,0 +1,12 @@
+{
+  "model_type": "GRU",
+  "device": "cpu",
+  "sequence_length": 30,
+  "train_sequences": 387720,
+  "validation_sequences": 97200,
+  "validation_start_date": "2025-11-27",
+  "validation_end_date": "2026-11-21",
+  "validation_loss": 0.006775,
+  "mae": 6.2165,
+  "rmse": 12.611
+}
