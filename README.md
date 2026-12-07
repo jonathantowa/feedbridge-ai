@@ -19,10 +19,9 @@
 
 <h3 align="center">프로젝트 시연 영상 (53초)</h3>
 
-<!-- VIDEO_EMBED_AI_STANDALONE: GitHub README 편집 화면에서 이 주석 아래 빈 줄에 feedbridge-ai-independent-demo.mp4를 드래그 앤 드롭합니다. -->
+https://github.com/user-attachments/assets/8544a28c-62b2-4cff-bfb6-8527b85e19ef
 
 <p align="center"><em>독립 AI 분석 화면에서 사료 소비량 예측 조회, AI 공급 지원 조회 및 AI 운영 에이전트의 데이터 기반 질의응답을 시연합니다.</em></p>
-<p align="center"><a href="docs/video/feedbridge-ai-independent-demo.mp4">시연 영상 파일 보기 (MP4)</a></p>
 
 ## 1. 프로젝트 개요 및 기여
 
