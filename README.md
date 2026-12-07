@@ -1,12 +1,36 @@
-# FeedBridge AI
+<div align="center">
 
-## 사료 소비량 예측 및 공급 위험 분석 서비스
+# FeedBridge AI | 사료 소비량 예측 및 공급 위험 분석 서비스
+
+**Python · XGBoost · PyTorch GRU · FastAPI · Oracle · Ollama를 활용한 사료 소비량 예측 및 업무 지원 AI 서비스**
+
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-API-009688?style=flat-square&logo=fastapi&logoColor=white)
+![XGBoost](https://img.shields.io/badge/XGBoost-Main%20Forecast-189FDD?style=flat-square)
+![PyTorch](https://img.shields.io/badge/PyTorch-GRU%20Experimental-EE4C2C?style=flat-square)
+![Oracle](https://img.shields.io/badge/Oracle-Database-C74634?style=flat-square)
+![Ollama](https://img.shields.io/badge/Ollama-Local_LLM-475569?style=flat-square)
+
+[전체 FeedBridge 프로젝트](https://github.com/jonathantowa/feedbridge)
+
+[프로젝트 개요 및 기여](#1-프로젝트-개요-및-기여) · [시스템 아키텍처](#3-시스템-아키텍처) · [핵심 구현](#4-핵심-구현) · [트러블슈팅 및 검증](#6-트러블슈팅-및-검증) · [실행 화면](#5-주요-기능-및-실행-화면) · [실행 방법](#8-설치-및-실행)
+
+</div>
+
+<h3 align="center">프로젝트 시연 영상</h3>
+
+<!-- VIDEO_EMBED_AI_STANDALONE: 독립 FastAPI 분석 화면의 새 영상 첨부 주소를 이 주석 아래에 단독 한 줄로 삽입합니다. -->
+
+<p align="center"><em>독립 AI 분석 화면에서 모델 평가, 소비량 예측 및 공급 위험 분석 결과를 확인하는 흐름을 시연합니다.</em></p>
+<p align="center"><a href="docs/video/feedbridge-ai-standalone.mp4">시연 영상 파일 보기 (MP4)</a></p>
+
+## 1. 프로젝트 개요 및 기여
 
 Python 기반으로 농가·상품별 사료 소비량을 예측하고, 현재 보유량과 결합해 공급 부족 위험을 분석하는 AI 서비스입니다. Oracle 운영 데이터를 읽기 전용으로 조회하며, XGBoost 예측 결과와 Ollama 기반 자연어 질의응답을 통해 업무 판단을 지원합니다.
 
-> 이 저장소는 전체 [FeedBridge 프로젝트](https://github.com/jonathantowa/feedbridge)의 Python AI 모듈을 독립적으로 구성한 저장소입니다.
+이 저장소는 전체 [FeedBridge 프로젝트](https://github.com/jonathantowa/feedbridge)의 Python AI 모듈을 독립적으로 구성한 저장소입니다.
 
-## 프로젝트 요약
+### 1.1 프로젝트 요약
 
 - 주력 예측 모델: XGBoost
 - 비교·실험 모델: PyTorch GRU
@@ -15,13 +39,11 @@ Python 기반으로 농가·상품별 사료 소비량을 예측하고, 현재 �
 - 자연어 질의응답: Ollama / Qwen
 - 주요 결과: 7일 소비량 예측, 예상 소진일, 공급 위험, 권장 공급량
 
-### 업무 지원 AI 에이전트란?
+**업무 지원 AI 에이전트의 범위**
 
 이 프로젝트의 AI 에이전트는 사업자별 운영 데이터를 읽기 전용으로 조회하고, Python 집계 및 XGBoost 예측 결과를 바탕으로 자연어 답변을 제공하는 업무 지원형 구조입니다. 데이터 변경이나 외부 업무 실행 없이 조회·집계·예측 결과 설명을 수행합니다.
 
-## 1. 프로젝트 개요 및 기여
-
-### 개발 목적
+### 1.2 개발 목적
 
 - 일별 사료 소비 이력으로 다음 날 및 향후 7일 소비량 예측
 - 현재 보유량과 예측 소비량을 비교해 공급 부족 위험 분석
@@ -29,7 +51,7 @@ Python 기반으로 농가·상품별 사료 소비량을 예측하고, 현재 �
 - 사업자별 Oracle 데이터를 바탕으로 재고·소비·공급 관련 질의응답 제공
 - 수치 계산과 자연어 생성을 분리해 응답의 일관성과 운영 가능성 확보
 
-### 담당 업무
+### 1.3 담당 업무
 
 - Python·FastAPI 기반 AI 서비스 구성
 - XGBoost 주력 예측 모델 및 GRU 비교 모델 구현
@@ -171,33 +193,65 @@ Oracle 조회
 
 ## 5. 주요 기능 및 실행 화면
 
-### 소비량 예측
+### 5.1 독립 AI 분석 화면 — 소비량 예측
 
 - 실제 소비량과 향후 7일 예측량 비교
 - 농가·사육 단계·사료 종류별 필터
 - 7일 예상 소비량, 예상 소진일까지, 권장 공급량 표시
 - 긴급·확인 필요·양호 상태 분류
 
-### 업무 지원 AI 에이전트
+<p align="center">
+  <img src="docs/img/ai-dashboard-overview.png" alt="독립 AI 분석 화면 — 주요 지표 및 분석 현황" width="960">
+</p>
+<p align="center"><em>독립 AI 분석 화면 — 주요 지표 및 분석 현황</em></p>
+
+<details>
+<summary><strong>모델 평가 및 소비량 예측 결과</strong></summary>
+
+<p align="center">
+  <img src="docs/img/ai-model-comparison.png" alt="XGBoost와 GRU 모델 평가 결과" width="960">
+</p>
+<p align="center"><em>XGBoost와 GRU 모델 평가 결과</em></p>
+
+<p align="center">
+  <img src="docs/img/ai-consumption-forecast.png" alt="소비량 예측 결과" width="960">
+</p>
+<p align="center"><em>소비량 예측 결과</em></p>
+
+</details>
+
+<details>
+<summary><strong>부족 위험 및 공급 지원 결과</strong></summary>
+
+<p align="center">
+  <img src="docs/img/ai-supply-risk.png" alt="사료 부족 위험 및 공급 지원 분석 결과" width="960">
+</p>
+<p align="center"><em>사료 부족 위험 및 공급 지원 분석 결과</em></p>
+
+</details>
+
+### 5.2 업무 지원 AI 에이전트 — API 연동
 
 - 재고 현황 조회
 - 최근 소비량 및 기간별 소비량 조회
 - 농가·상품·공급업체 관련 질의
 - 부족 위험 및 공급 우선순위 설명
 
-실행 화면과 시연 영상은 독립 저장소에 포함된 `docs/` 경로를 기준으로 연결합니다. 저장소에 포함되지 않은 모노레포 경로는 사용하지 않습니다.
+업무 지원 AI 에이전트는 FastAPI의 질의응답 기능을 Spring Boot·React 기반 FeedBridge에 연결한 기능입니다. 위 독립 분석 화면의 시연 자료와 통합 서비스의 위젯은 구분하며, 통합 화면은 [전체 FeedBridge 프로젝트](https://github.com/jonathantowa/feedbridge)에서 확인할 수 있습니다.
 
 ## 6. 트러블슈팅 및 검증
 
-### 주요 트러블슈팅
+### 6.1 주요 트러블슈팅
 
-- **CSV와 Oracle 식별자 불일치**: 시연 데이터의 농가·상품 조합과 Oracle 재고 조합을 V4 기준으로 정리
-- **GPU 미사용**: PyTorch CPU 환경에서 GRU를 실행했으며, GPU 가속 학습을 완료했다고 주장하지 않음
-- **집계 범위 오류**: 상위 상세 행과 전체 집계값을 분리해 LLM의 전체 수치 오답 방지
-- **LLM 컨텍스트 초과**: 전달 문맥을 제한하고 정형 질문과 자연어 질문의 처리 경로 분리
-- **Spring Boot·FastAPI 요청 본문 오류**: 명시적 DTO와 HTTP 요청 구성을 통해 422 오류 수정
+| 문제 | 원인 또는 확인한 부분 | 해결 및 대응 |
+| --- | --- | --- |
+| CSV와 Oracle 식별자 불일치 | 학습 데이터와 Oracle 재고의 농가·상품 조합 불일치 | 시연 데이터의 조합을 V4 기준으로 정리 |
+| GPU 미사용 | PyTorch CPU 환경에서 GRU 실행 | CPU 환경에서 학습 및 비교 평가 진행 (GPU 가속 학습 미수행) |
+| 집계 범위 오류 | 상위 상세 행만으로 전체 수치를 답변할 때 오류 발생 | 상위 상세 행과 전체 집계값 분리 |
+| LLM 컨텍스트 초과 | 소형 로컬 모델의 입력 문맥 한계 | 전달 문맥 제한 및 정형 질문·자연어 질문의 처리 경로 분리 |
+| Spring Boot·FastAPI 요청 본문 오류 | 요청 본문 전달 과정에서 422 오류 발생 | 명시적 DTO와 HTTP 요청 구성 수정 |
 
-### 검증 결과
+### 6.2 검증 결과
 
 - XGBoost·GRU 학습 및 모델 저장 실행
 - MAE·RMSE·7일 누적 MAE 비교
@@ -222,8 +276,13 @@ Oracle 조회
 
 ## 7. 프로젝트 구조 및 API
 
+### 7.1 프로젝트 구조
+
+<details>
+<summary>프로젝트 디렉터리 구조 보기</summary>
+
 ```text
-ai/
+feedbridge-ai/
 ├── pyproject.toml
 ├── environment.yml
 ├── requirements.lock.txt
@@ -244,8 +303,15 @@ ai/
 │   ├── models/
 │   ├── llm/
 │   └── web/
-└── tests/
+├── tests/
+└── docs/
+    ├── img/
+    └── video/
 ```
+
+</details>
+
+### 7.2 주요 API
 
 | API | 용도 |
 | --- | --- |
@@ -256,6 +322,8 @@ ai/
 | `POST /api/shortages/refresh` | Oracle 재고와 예측 결과를 결합해 부족 위험 갱신 |
 | `GET /` | 독립 AI 분석 화면 |
 | `GET /docs` | FastAPI API 문서 |
+
+### 7.3 주요 모듈
 
 주요 모듈은 다음과 같습니다.
 
@@ -285,7 +353,7 @@ Conda 환경이 이미 있다면 활성화 후 `python -m pip install -e .`만 �
 
 ### 8.2 저장된 산출물 기반 실행
 
-저장소에 모델 산출물과 예측 결과가 포함된 경우, 학습 없이 기본 FastAPI 화면과 저장된 7일 예측 결과를 확인할 수 있습니다.
+저장된 모델 산출물과 예측 결과가 준비되어 있고 실행에 필요한 의존성이 구성된 환경에서는 학습 없이 기본 FastAPI 화면과 저장된 7일 예측 결과를 확인하는 방식으로 실행합니다. 공개 저장소에 포함된 산출물과 Oracle 미연동 상태에서의 실제 실행 범위는 별도로 확인해야 합니다.
 
 ```powershell
 python -m uvicorn feedbridge_ai.main:app --host 127.0.0.1 --port 8000
